@@ -37,9 +37,9 @@ jobs:
           name: dist
           path: dist/
 
-      - name: Upload artifact with `covertura.xml`
+      - name: Upload artifact with `lcov.info`
         if: ${{ github.event.pull_request.user.login != 'dependabot[bot]' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: cobertura
-          path: coverage/cobertura-coverage.xml
+          name: coverage
+          path: coverage/lcov.info
