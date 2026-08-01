@@ -1,5 +1,5 @@
-import {type Logger} from '../core/logger.js'
-import {mandatory, type NonEmptyString} from '../core/types.js'
+import {type Logger} from '../core/logger.ts'
+import {mandatory, type NonEmptyString} from '../core/types.ts'
 
 const emailErrorMessage
   = 'Unable to find author\'s email. Either ensure that the token\'s GitHub Account has the email '

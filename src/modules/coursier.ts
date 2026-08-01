@@ -4,9 +4,9 @@ import * as core from '@actions/core'
 import * as tc from '@actions/tool-cache'
 import * as io from '@actions/io'
 import * as exec from '@actions/exec'
-import {type NonEmptyString} from '../core/types.js'
-import {execute} from '../core/exec.js'
-import {type ConnectivityProbe} from './healthcheck.js'
+import {type NonEmptyString} from '../core/types.ts'
+import {execute} from '../core/exec.ts'
+import {type ConnectivityProbe} from './healthcheck.ts'
 
 /**
  * Downloads the `coursier` CLI binary and adds it to the `PATH`.

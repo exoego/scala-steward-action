@@ -4,7 +4,7 @@ import * as core from '@actions/core'
 import * as io from '@actions/io'
 import * as tc from '@actions/tool-cache'
 import * as exec from '@actions/exec'
-import {execute} from '../core/exec.js'
+import {execute} from '../core/exec.ts'
 
 /**
  * Installs `Mill` and add its executable to the `PATH`.

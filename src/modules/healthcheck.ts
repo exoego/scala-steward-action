@@ -1,4 +1,4 @@
-import {type Logger} from '../core/logger.js'
+import {type Logger} from '../core/logger.ts'
 
 /**
  * Returns `true` if the configured Maven repositories are reachable.

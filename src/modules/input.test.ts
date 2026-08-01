@@ -1,12 +1,12 @@
-import {fail} from 'node:assert'
-import test from 'ava'
+import assert, {fail} from 'node:assert/strict'
+import test from 'node:test'
 import {match} from 'ts-pattern'
-import {type Files} from '../core/files.js'
-import {Logger} from '../core/logger.js'
-import {nonEmpty} from '../core/types.js'
-import {Input} from './input.js'
+import {type Files} from '../core/files.ts'
+import {Logger} from '../core/logger.ts'
+import {nonEmpty} from '../core/types.ts'
+import {Input} from './input.ts'
 
-test('`Input.all` → returns all inputs', t => {
+test('`Input.all` → returns all inputs', () => {
   const inputs = (name: string) => match(name)
     .with('github-token', () => '123')
     .with('repo-config', () => '.github/defaults/.scala-steward.conf')
@@ -77,10 +77,10 @@ test('`Input.all` → returns all inputs', t => {
     },
   }
 
-  t.deepEqual(input.all(), expected)
+  assert.deepEqual(input.all(), expected)
 })
 
-test('`Input.githubAppInfo()` → returns GitHub App info', t => {
+test('`Input.githubAppInfo()` → returns GitHub App info', () => {
   const inputs = (name: string) => match(name)
     .with('github-app-auth-only', () => 'true')
     .with('github-app-id', () => '123')
@@ -105,12 +105,12 @@ test('`Input.githubAppInfo()` → returns GitHub App info', t => {
 
   const file = input.githubAppInfo()
 
-  t.deepEqual(file, {
+  assert.deepEqual(file, {
     authOnly: true, id: nonEmpty('123'), key: nonEmpty('42'), installation: nonEmpty('456'),
   })
 })
 
-test('`Input.githubAppInfo()` → returns undefined on missing inputs', t => {
+test('`Input.githubAppInfo()` → returns undefined on missing inputs', () => {
   const files: Files = {
     chmodSync: () => fail('Should not be called'),
     rmRF: () => fail('Should not be called'),
@@ -124,10 +124,10 @@ test('`Input.githubAppInfo()` → returns undefined on missing inputs', t => {
 
   const file = input.githubAppInfo()
 
-  t.is(file, undefined)
+  assert.equal(file, undefined)
 })
 
-test('`Input.githubAppInfo()` → throws error if only id input present', t => {
+test('`Input.githubAppInfo()` → throws error if only id input present', () => {
   const inputs = (name: string) => match(name)
     .with('github-app-id', () => '123')
     .otherwise(() => '')
@@ -145,12 +145,10 @@ test('`Input.githubAppInfo()` → throws error if only id input present', t => {
 
   const expected = '`github-app-id` and `github-app-key` inputs have to be set together. One of them is missing'
 
-  const error = t.throws(() => input.githubAppInfo(), {instanceOf: Error})
-
-  t.is(error?.message, expected)
+  assert.throws(() => input.githubAppInfo(), {name: 'Error', message: expected})
 })
 
-test('`Input.githubAppInfo()` → throws error if only key input present', t => {
+test('`Input.githubAppInfo()` → throws error if only key input present', () => {
   const inputs = (name: string) => match(name)
     .with('github-app-key', () => '42')
     .otherwise(() => '')
@@ -168,12 +166,10 @@ test('`Input.githubAppInfo()` → throws error if only key input present', t => 
 
   const expected = '`github-app-id` and `github-app-key` inputs have to be set together. One of them is missing'
 
-  const error = t.throws(() => input.githubAppInfo(), {instanceOf: Error})
-
-  t.is(error?.message, expected)
+  assert.throws(() => input.githubAppInfo(), {name: 'Error', message: expected})
 })
 
-test('`Input.reposFile()` → returns undefined on missing input', t => {
+test('`Input.reposFile()` → returns undefined on missing input', () => {
   const files: Files = {
     chmodSync: () => fail('Should not be called'),
     rmRF: () => fail('Should not be called'),
@@ -186,10 +182,10 @@ test('`Input.reposFile()` → returns undefined on missing input', t => {
   const input = Input.from({getInput: () => '', getBooleanInput: () => false}, files, Logger.noOp)
 
   const file = input.reposFile()
-  t.is(file, undefined)
+  assert.equal(file, undefined)
 })
 
-test('`Input.reposFile()` → returns contents if file exists', t => {
+test('`Input.reposFile()` → returns contents if file exists', () => {
   const inputs = (name: string) => match(name)
     .with('repos-file', () => 'repos.md')
     .otherwise(() => '')
@@ -209,10 +205,10 @@ test('`Input.reposFile()` → returns contents if file exists', t => {
 
   const file = input.reposFile() ?? ''
 
-  t.is(file.toString(), contents)
+  assert.equal(file.toString(), contents)
 })
 
-test('`Input.reposFile()` → throws error if file does not exist', t => {
+test('`Input.reposFile()` → throws error if file does not exist', () => {
   const inputs = (name: string) => match(name)
     .with('repos-file', () => 'this/does/not/exist.md')
     .otherwise(() => '')
@@ -230,12 +226,10 @@ test('`Input.reposFile()` → throws error if file does not exist', t => {
 
   const expected = 'The path indicated in `repos-file` (this/does/not/exist.md) does not exist'
 
-  const error = t.throws(() => input.reposFile(), {instanceOf: Error})
-
-  t.is(error?.message, expected)
+  assert.throws(() => input.reposFile(), {name: 'Error', message: expected})
 })
 
-test('`Input.githubRepository()` → returns repository from input', t => {
+test('`Input.githubRepository()` → returns repository from input', () => {
   const inputs = (name: string) => match(name)
     .with('github-repository', () => 'owner/repo')
     .otherwise(() => '')
@@ -255,10 +249,10 @@ test('`Input.githubRepository()` → returns repository from input', t => {
 
   const expected = '- owner/repo'
 
-  t.is(content, expected)
+  assert.equal(content, expected)
 })
 
-test('`Input.githubRepository()` → returns repository from input with custom branch', t => {
+test('`Input.githubRepository()` → returns repository from input with custom branch', () => {
   const inputs = (name: string) => match(name)
     .with('github-repository', () => 'owner/repo')
     .with('branches', () => '0.1.x')
@@ -279,10 +273,10 @@ test('`Input.githubRepository()` → returns repository from input with custom b
 
   const expected = '- owner/repo:0.1.x'
 
-  t.is(content, expected)
+  assert.equal(content, expected)
 })
 
-test('`Input.githubRepository()` → returns repository from input with multiple custom branches', t => {
+test('`Input.githubRepository()` → returns repository from input with multiple custom branches', () => {
   const inputs = (name: string) => match(name)
     .with('github-repository', () => 'owner/repo')
     .with('branches', () => 'main,0.1.x,0.2.x')
@@ -303,10 +297,10 @@ test('`Input.githubRepository()` → returns repository from input with multiple
 
   const expected = '- owner/repo:main\n- owner/repo:0.1.x\n- owner/repo:0.2.x'
 
-  t.is(content, expected)
+  assert.equal(content, expected)
 })
 
-test('`Input.defaultRepoConf()` → returns the path if it exists', t => {
+test('`Input.defaultRepoConf()` → returns the path if it exists', () => {
   const inputs = (name: string) => match(name)
     .with('repo-config', () => '.scala-steward.conf')
     .otherwise(() => '')
@@ -326,10 +320,10 @@ test('`Input.defaultRepoConf()` → returns the path if it exists', t => {
 
   const expected = '.scala-steward.conf'
 
-  t.is(path?.value, expected)
+  assert.equal(path?.value, expected)
 })
 
-test('`Input.defaultRepoConf()` → returns the default path if it exists', t => {
+test('`Input.defaultRepoConf()` → returns the default path if it exists', () => {
   const inputs = (name: string) => match(name)
     .with('repo-config', () => '.github/.scala-steward.conf')
     .otherwise(() => '')
@@ -349,10 +343,10 @@ test('`Input.defaultRepoConf()` → returns the default path if it exists', t =>
 
   const expected = '.github/.scala-steward.conf'
 
-  t.is(path?.value, expected)
+  assert.equal(path?.value, expected)
 })
 
-test('`Input.defaultRepoConf()` → returns undefined if the default path does not exist', t => {
+test('`Input.defaultRepoConf()` → returns undefined if the default path does not exist', () => {
   const inputs = (name: string) => match(name)
     .with('repo-config', () => '.github/.scala-steward.conf')
     .otherwise(() => '')
@@ -370,10 +364,10 @@ test('`Input.defaultRepoConf()` → returns undefined if the default path does n
 
   const path = input.defaultRepoConf()
 
-  t.is(path, undefined)
+  assert.equal(path, undefined)
 })
 
-test('`Input.defaultRepoConf()` → throws error if provided non-default file does not exist', t => {
+test('`Input.defaultRepoConf()` → throws error if provided non-default file does not exist', () => {
   const inputs = (name: string) => match(name)
     .with('repo-config', () => 'tests/resources/.scala-steward-new.conf')
     .otherwise(() => '')
@@ -391,7 +385,5 @@ test('`Input.defaultRepoConf()` → throws error if provided non-default file do
 
   const expected = 'Provided default repo conf file (tests/resources/.scala-steward-new.conf) does not exist'
 
-  const error = t.throws(() => input.defaultRepoConf(), {instanceOf: Error})
-
-  t.is(error?.message, expected)
+  assert.throws(() => input.defaultRepoConf(), {name: 'Error', message: expected})
 })

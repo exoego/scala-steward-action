@@ -1,7 +1,7 @@
 
-import {type Files} from '../core/files.js'
-import {type Logger} from '../core/logger.js'
-import {mandatory, nonEmpty, type NonEmptyString} from '../core/types.js'
+import {type Files} from '../core/files.ts'
+import {type Logger} from '../core/logger.ts'
+import {mandatory, nonEmpty, type NonEmptyString} from '../core/types.ts'
 
 export type GitHubAppInfo = {
   authOnly: boolean;

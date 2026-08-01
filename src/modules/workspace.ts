@@ -1,11 +1,11 @@
 import {createHash} from 'node:crypto'
 import path from 'node:path'
-import {type ActionCache} from '../core/cache.js'
-import {type Files} from '../core/files.js'
-import {type Logger} from '../core/logger.js'
-import {type OSInfo} from '../core/os.js'
-import {mandatory, type NonEmptyString} from '../core/types.js'
-import {type GitHubAppInfo} from './input.js'
+import {type ActionCache} from '../core/cache.ts'
+import {type Files} from '../core/files.ts'
+import {type Logger} from '../core/logger.ts'
+import {type OSInfo} from '../core/os.ts'
+import {mandatory, type NonEmptyString} from '../core/types.ts'
+import {type GitHubAppInfo} from './input.ts'
 
 export class Workspace {
   static from(

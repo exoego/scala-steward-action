@@ -1,11 +1,10 @@
-import {fail} from 'node:assert'
-import test from 'ava'
-import * as sinon from 'sinon'
-import {type ActionCache} from '../core/cache.js'
-import {type Files} from '../core/files.js'
-import {Logger} from '../core/logger.js'
-import {mandatory} from '../core/types.js'
-import {Workspace} from './workspace.js'
+import assert, {fail} from 'node:assert/strict'
+import test, {after, before, mock} from 'node:test'
+import {type ActionCache} from '../core/cache.ts'
+import {type Files} from '../core/files.ts'
+import {Logger} from '../core/logger.ts'
+import {mandatory} from '../core/types.ts'
+import {Workspace} from './workspace.ts'
 
 function fixture(repos_md = '') {
   const calls: string[] = []
@@ -47,15 +46,15 @@ function fixture(repos_md = '') {
   return {workspace, calls}
 }
 
-test.before(() => {
-  sinon.useFakeTimers()
+before(() => {
+  mock.timers.enable({apis: ['Date', 'setInterval']})
 })
 
-test.after(() => {
-  sinon.restore()
+after(() => {
+  mock.timers.reset()
 })
 
-test('`Workspace.prepare()` → prepares the workspace', async t => {
+test('`Workspace.prepare()` → prepares the workspace', async () => {
   const {workspace, calls} = fixture()
 
   await workspace.prepare('- owner/repo1\n- owner/repo2', async () => '123', undefined)
@@ -67,10 +66,10 @@ test('`Workspace.prepare()` → prepares the workspace', async t => {
     'chmodSync("/home/scala-steward/askpass.sh", 493)',
   ]
 
-  t.deepEqual(calls, expected)
+  assert.deepEqual(calls, expected)
 })
 
-test('`Workspace.prepare()` → prepares the workspace when using a GitHub App', async t => {
+test('`Workspace.prepare()` → prepares the workspace when using a GitHub App', async () => {
   const {workspace, calls} = fixture()
 
   const gitHubAppInfo = {
@@ -90,10 +89,10 @@ test('`Workspace.prepare()` → prepares the workspace when using a GitHub App',
     'chmodSync("/home/scala-steward/askpass.sh", 493)',
   ]
 
-  t.deepEqual(calls, expected)
+  assert.deepEqual(calls, expected)
 })
 
-test('`Workspace.prepare()` → uses the repos input when GitHub App is "auth only"', async t => {
+test('`Workspace.prepare()` → uses the repos input when GitHub App is "auth only"', async () => {
   const {workspace, calls} = fixture()
 
   const gitHubAppInfo = {
@@ -112,10 +111,10 @@ test('`Workspace.prepare()` → uses the repos input when GitHub App is "auth on
     'chmodSync("/home/scala-steward/askpass.sh", 493)',
   ]
 
-  t.deepEqual(calls, expected)
+  assert.deepEqual(calls, expected)
 })
 
-test('`Workspace.writeAskPass()` → writes a token to the askpass.sh', async t => {
+test('`Workspace.writeAskPass()` → writes a token to the askpass.sh', async () => {
   const {workspace, calls} = fixture()
 
   await workspace.writeAskPass(async () => '123')
@@ -124,10 +123,10 @@ test('`Workspace.writeAskPass()` → writes a token to the askpass.sh', async t 
     'writeFileSync("/home/scala-steward/askpass.sh", "#!/bin/sh\n\necho \'123\'")',
   ]
 
-  t.deepEqual(calls, expected)
+  assert.deepEqual(calls, expected)
 })
 
-test('`Workspace.remove()` → removes the workspace', async t => {
+test('`Workspace.remove()` → removes the workspace', async () => {
   const {workspace, calls} = fixture()
 
   await workspace.remove()
@@ -136,10 +135,10 @@ test('`Workspace.remove()` → removes the workspace', async t => {
     'rmRF("/home/scala-steward")',
   ]
 
-  t.deepEqual(calls, expected)
+  assert.deepEqual(calls, expected)
 })
 
-test('`Workspace.restoreWorkspaceCache()` → tries to restore the workspace cache', async t => {
+test('`Workspace.restoreWorkspaceCache()` → tries to restore the workspace cache', async () => {
   const {workspace, calls} = fixture('- owner/repo')
 
   await workspace.restoreWorkspaceCache()
@@ -151,10 +150,10 @@ test('`Workspace.restoreWorkspaceCache()` → tries to restore the workspace cac
     `restoreCache([/home/scala-steward/workspace], "scala-steward-acc000fd-${now}", [scala-steward-acc000fd,scala-steward-])`,
   ]
 
-  t.deepEqual(calls, expected)
+  assert.deepEqual(calls, expected)
 })
 
-test('`Workspace.restoreWorkspaceCache()` → generates same hash for same contents', async t => {
+test('`Workspace.restoreWorkspaceCache()` → generates same hash for same contents', async () => {
   const {workspace, calls} = fixture('- owner/repo')
 
   await workspace.restoreWorkspaceCache()
@@ -166,10 +165,10 @@ test('`Workspace.restoreWorkspaceCache()` → generates same hash for same conte
     `restoreCache([/home/scala-steward/workspace], "scala-steward-acc000fd-${now}", [scala-steward-acc000fd,scala-steward-])`,
   ]
 
-  t.deepEqual(calls, expected)
+  assert.deepEqual(calls, expected)
 })
 
-test('`Workspace.restoreWorkspaceCache()` → generates different hash for different contents', async t => {
+test('`Workspace.restoreWorkspaceCache()` → generates different hash for different contents', async () => {
   const {workspace, calls} = fixture('- owner/repo1')
 
   await workspace.restoreWorkspaceCache()
@@ -181,10 +180,10 @@ test('`Workspace.restoreWorkspaceCache()` → generates different hash for diffe
     `restoreCache([/home/scala-steward/workspace], "scala-steward-fe470d28-${now}", [scala-steward-fe470d28,scala-steward-])`,
   ]
 
-  t.deepEqual(calls, expected)
+  assert.deepEqual(calls, expected)
 })
 
-test('`Workspace.saveWorkspaceCache()` → saves cache', async t => {
+test('`Workspace.saveWorkspaceCache()` → saves cache', async () => {
   const {workspace, calls} = fixture('- owner/repo')
 
   await workspace.purgeTempFilesAndSaveCache()
@@ -199,5 +198,5 @@ test('`Workspace.saveWorkspaceCache()` → saves cache', async t => {
     `saveCache([/home/scala-steward/workspace], "scala-steward-acc000fd-${now}")`,
   ]
 
-  t.deepEqual(calls, expected)
+  assert.deepEqual(calls, expected)
 })

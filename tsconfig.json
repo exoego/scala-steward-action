@@ -5,6 +5,9 @@
     "module": "es2022",
     "moduleResolution": "bundler",
     "rootDir": "./src",
-    "erasableSyntaxOnly": true
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true
   }
 }
